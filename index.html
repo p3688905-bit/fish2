@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>思辨之梁：濠梁之辯的物我觀測儀</title>
+  
+  <!-- 引入 Tailwind CSS 進行精緻暗色東方美學排版 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入 Lucide Icons 用於學術與哲學圖示 -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* 以「深水幽藍、竹青、暖金」為基調，營造出莊子大化流行、魚躍濠梁的空靈思辨感 */
+    body {
+      background-color: #060b11;
+      background-image: url('https://www.transparenttextures.com/patterns/dark-matter.png');
+      font-family: "PingFang TC", "Heiti TC", "Microsoft JhengHei", sans-serif;
+      color: #e2e8f0;
+    }
+
+    /* 濠水微光與迷霧效果 */
+    .glow-cyan {
+      box-shadow: 0 0 25px rgba(34, 211, 238, 0.15);
+    }
+    .glow-gold {
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.15);
+    }
+
+    /* 邏輯死胡同/思緒受挫的震顫效果 */
+    .mind-shatter {
+      animation: shatter 0.5s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes shatter {
+      10%, 90% { transform: translate3d(-2px, 0, 0) rotate(-0.5deg); }
+      20%, 80% { transform: translate3d(3px, 0, 0) rotate(0.5deg); }
+      30%, 50%, 70% { transform: translate3d(-5px, 0, 0) rotate(-1deg); }
+      40%, 60% { transform: translate3d(5px, 0, 0) rotate(1deg); }
+    }
+
+    /* 動態浮游動畫 (魚兒與落葉) */
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    .float-item {
+      animation: floatGentle 4s ease-in-out infinite;
+    }
+
+    .fade-in-up {
+      animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-8 px-4 sm:px-8">
+
+  <!-- ================= 主遊戲容器 ================= -->
+  <div id="game-container" class="max-w-6xl w-full flex flex-col h-full fade-in-up">
+    
+    <!-- 頂部標題與思辨進度 -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-end border-b border-cyan-950/50 pb-4 mb-6 gap-4">
+      <div>
+        <h1 class="text-3xl sm:text-4xl font-black flex items-center gap-3 text-cyan-400 tracking-wider">
+          <i data-lucide="waves" class="w-8 h-8 sm:w-10 sm:h-10 text-amber-500 animate-pulse"></i>
+          思辨之梁：濠梁之辯
+        </h1>
+        <p class="text-sm text-slate-400 mt-2 font-medium">
+          探求「他心認知」的邏輯邊界。在物我合一與絕對懷疑之間，尋找理性的終極安放。
+        </p>
+      </div>
+      <div class="flex gap-2">
+        <span id="stage-counter" class="text-xs font-bold text-cyan-300 bg-cyan-950/80 border border-cyan-800 px-3 py-1.5 rounded-full shadow-lg">
+          辯證階段 1 / 4
+        </span>
+      </div>
+    </div>
+
+    <!-- 核心遊玩區域：左側濠水觀測儀，右側論證台 -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch mb-8">
+      
+      <!-- ================= 左側：濠水觀測儀 (5/12) ================= -->
+      <div class="lg:col-span-5 bg-slate-900/40 rounded-2xl border border-slate-800 p-5 flex flex-col justify-between glow-cyan">
+        <div>
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="text-sm font-bold text-cyan-400 tracking-wider flex items-center gap-1.5">
+              <i data-lucide="binoculars" class="w-4 h-4"></i> 濠水認知解耦儀
+            </h3>
+            
+            <!-- 哲學觀點切換按鈕 -->
+            <div class="bg-slate-950 p-0.5 rounded-lg border border-slate-800 flex">
+              <button id="mode-hui-btn" onclick="setViewMode('huizi')" class="text-xs px-2.5 py-1 rounded-md font-bold transition-all bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
+                惠子：客觀懷疑
+              </button>
+              <button id="mode-zhuang-btn" onclick="setViewMode('zhuangzi')" class="text-xs px-2.5 py-1 rounded-md font-bold transition-all text-slate-400 hover:text-slate-200">
+                莊子：物我同感
+              </button>
+            </div>
+          </div>
+          
+          <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+            透過上方按鈕切換，觀察同一個世界在<span class="text-cyan-400">惠子（名家：實證邏輯與他心隔閡）</span>與<span class="text-amber-400">莊子（道家：齊物同感與直覺體驗）</span>的視角下呈現何種光景。
+          </p>
+        </div>
+
+        <!-- SVG 模擬濠梁與游魚 -->
+        <div class="bg-slate-950 rounded-xl border border-slate-900/60 overflow-hidden relative flex items-center justify-center p-2" style="aspect-ratio: 4/3;">
+          <svg id="haoriver-svg" viewBox="0 0 400 300" class="w-full h-full">
+            <defs>
+              <!-- 水流漸層 -->
+              <linearGradient id="water-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#0b2c3d" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#04121a" stop-opacity="0.9"/>
+              </linearGradient>
+              <!-- 魚路徑光暈 -->
+              <radialGradient id="fish-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.4"/>
+                <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- 濠水背景 -->
+            <rect width="400" height="300" fill="url(#water-grad)"/>
+
+            <!-- 遠方竹林剪影 -->
+            <path d="M 0 120 Q 50 80 100 130 T 200 110 T 300 140 T 400 100 L 400 300 L 0 300 Z" fill="#040c12" opacity="0.5" />
+
+            <!-- 濠梁 (石橋) -->
+            <path d="M -10 40 L 410 40 L 410 65 L -10 65 Z" fill="#1c252e" />
+            <path d="M -10 65 Q 100 85 200 65 T 410 65 L 410 75 L -10 75 Z" fill="#11171e" />
+
+            <!-- 橋上兩人剪影 (莊子、惠子) -->
+            <!-- 惠子 (高瘦、拱手、持竹簡，立於左) -->
+            <g id="hui-silhouette" transform="translate(130, 41)">
+              <rect x="-3" y="-22" width="6" height="22" rx="2" fill="#94a3b8" />
+              <circle cx="0" cy="-25" r="3.5" fill="#94a3b8" />
+              <!-- 袖口與竹簡 -->
+              <path d="M -4 -16 L -8 -12 L -6 -8" stroke="#94a3b8" stroke-width="1.5" fill="none" />
+              <rect x="-10" y="-14" width="3" height="6" fill="#fbbf24" rx="0.5" />
+            </g>
+
+            <!-- 莊子 (逍遙、寬袖、迎風，立於右) -->
+            <g id="zhuang-silhouette" transform="translate(190, 41)">
+              <path d="M -6 0 L -2 -22 Q 4 -16 6 -8 L 4 0 Z" fill="#f59e0b" />
+              <circle cx="1" cy="-25" r="3.5" fill="#f59e0b" />
+              <!-- 飛揚的衣袖 -->
+              <path d="M 4 -18 Q 14 -12 10 -6 Q 4 -10 4 -18" fill="#f59e0b" opacity="0.8"/>
+            </g>
+
+            <!-- ================= 惠子：客觀懷疑模型視圖 ================= -->
+            <g id="huizi-view" class="transition-all duration-500">
+              <!-- 魚 A 數據包圍框 -->
+              <g transform="translate(120, 160)" class="float-item">
+                <rect x="-35" y="-15" width="70" height="30" fill="none" stroke="#22d3ee" stroke-width="1" stroke-dasharray="2,2" />
+                <path d="M -20 0 L 15 -8 L 10 8 Z" fill="#0f2b38" stroke="#22d3ee" stroke-width="1.5" />
+                <line x1="15" y1="-8" x2="30" y2="0" stroke="#22d3ee" />
+                <line x1="10" y1="8" x2="30" y2="0" stroke="#22d3ee" />
+                
+                <!-- 數據標籤 -->
+                <text x="-32" y="-18" fill="#22d3ee" font-size="7" font-family="monospace">ID: FISH_01</text>
+                <text x="-32" y="23" fill="#22d3ee" font-size="7" font-family="monospace">EMOTION: [NULL]</text>
+              </g>
+
+              <!-- 魚 B 數據包圍框 -->
+              <g transform="translate(260, 210)" class="float-item" style="animation-delay: -1.5s;">
+                <rect x="-35" y="-15" width="70" height="30" fill="none" stroke="#22d3ee" stroke-width="1" stroke-dasharray="2,2" />
+                <path d="M -20 0 L 15 -8 L 10 8 Z" fill="#0f2b38" stroke="#22d3ee" stroke-width="1.5" />
+                <line x1="15" y1="-8" x2="30" y2="0" stroke="#22d3ee" />
+                <line x1="10" y1="8" x2="30" y2="0" stroke="#22d3ee" />
+                
+                <!-- 數據標籤 -->
+                <text x="-32" y="-18" fill="#22d3ee" font-size="7" font-family="monospace">ID: FISH_02</text>
+                <text x="-32" y="23" fill="#22d3ee" font-size="7" font-family="monospace">VELOCITY: 1.2m/s</text>
+              </g>
+
+              <text x="20" y="285" fill="#22d3ee" font-size="8" font-family="monospace">► SYSTEM STATUS: EMBODIMENT SEPARATION ACTIVE</text>
+            </g>
+
+            <!-- ================= 莊子：物我同感模型視圖 ================= -->
+            <g id="zhuangzi-view" class="transition-all duration-500 opacity-0 pointer-events-none">
+              <!-- 魚 A 溫暖光暈 -->
+              <g transform="translate(120, 160)" class="float-item">
+                <circle cx="5" cy="0" r="35" fill="url(#fish-glow)" />
+                <path d="M -20 0 L 15 -8 L 10 8 Z" fill="#d97706" opacity="0.9" />
+                <path d="M 15 -8 Q 28 0 32 0 Q 28 0 10 8 Z" fill="#f59e0b" />
+                <!-- 波動水面漣漪 -->
+                <circle cx="5" cy="0" r="22" fill="none" stroke="#fbbf24" stroke-width="0.5" opacity="0.4" class="animate-ping" style="animation-duration: 3s;"/>
+                
+                <text x="-15" y="-18" fill="#f59e0b" font-size="9" font-weight="bold">悠然自得</text>
+              </g>
+
+              <!-- 魚 B 溫暖光暈 -->
+              <g transform="translate(260, 210)" class="float-item" style="animation-delay: -1.5s;">
+                <circle cx="5" cy="0" r="35" fill="url(#fish-glow)" />
+                <path d="M -20 0 L 15 -8 L 10 8 Z" fill="#d97706" opacity="0.9" />
+                <path d="M 15 -8 Q 28 0 32 0 Q 28 0 10 8 Z" fill="#f59e0b" />
+                <circle cx="5" cy="0" r="22" fill="none" stroke="#fbbf24" stroke-width="0.5" opacity="0.4" class="animate-ping" style="animation-duration: 2.5s;"/>
+
+                <text x="-10" y="-18" fill="#f59e0b" font-size="9" font-weight="bold">樂也</text>
+              </g>
+
+              <text x="20" y="285" fill="#f59e0b" font-size="8" font-family="sans-serif" font-weight="bold">☯ 萬物大化．物我合一 ☯</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 觀測儀底部即時數據 -->
+        <div class="bg-slate-950/80 rounded-xl p-3 border border-slate-900 text-xs flex flex-col gap-2 mt-4">
+          <div class="flex justify-between items-center text-slate-400">
+            <span>目前辯點：</span>
+            <span id="telemetry-point" class="text-cyan-400 font-bold">魚之樂之辯</span>
+          </div>
+          <div class="flex justify-between items-center text-slate-400">
+            <span>惠子命題：</span>
+            <span id="telemetry-hui" class="text-cyan-500">主體與客體不可互通，知覺具有絕對邊界</span>
+          </div>
+          <div class="flex justify-between items-center text-slate-400">
+            <span>莊子命題：</span>
+            <span id="telemetry-zhuang" class="text-amber-400">審美同感能跨越物我藩籬，直覺當下即真</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= 右側：論證與抉擇平台 (7/12) ================= -->
+      <div class="lg:col-span-7 flex flex-col justify-between">
+        
+        <!-- 當前辯論經典卷軸 -->
+        <div class="bg-slate-900/20 rounded-2xl border border-slate-800 p-6 relative overflow-hidden mb-6 flex-grow flex flex-col justify-center">
+          <div class="absolute -right-8 -top-8 text-cyan-950/15 font-bold text-9xl transform rotate-12 pointer-events-none">樂</div>
+          
+          <div class="relative z-10">
+            <h4 class="text-xs font-bold text-amber-500 tracking-wider mb-2 flex items-center gap-1">
+              <i data-lucide="book-open" class="w-3.5 h-3.5"></i> 莊子·秋水
+            </h4>
+            <div id="stage-scenario" class="text-slate-300 text-sm leading-relaxed mb-4 font-serif italic border-l-2 border-cyan-600/50 pl-3">
+              載入中...
+            </div>
+            
+            <div class="bg-slate-950/70 p-4 rounded-xl border border-slate-800/80">
+              <p class="text-xs text-cyan-400 font-bold mb-1.5 flex items-center gap-1">
+                <i data-lucide="help-circle" class="w-3.5 h-3.5"></i> 邏輯矛盾核心：
+              </p>
+              <p id="stage-debate-point" class="text-base font-semibold text-slate-100 leading-relaxed tracking-wide">
+                載入中...
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 邏輯思考選項 -->
+        <div class="flex flex-col mb-4">
+          <h3 class="text-sm font-bold text-slate-400 mb-3 flex items-center gap-2">
+            <i data-lucide="brain-circuit" class="w-4 h-4 text-cyan-400"></i>
+            請作為中立思辨學官，指出此論證中的邏輯機制、陷阱或破綻：
+          </h3>
+          
+          <div id="options-container" class="flex flex-col gap-3">
+            <!-- 由 JavaScript 動態生成選項 -->
+          </div>
+        </div>
+
+        <!-- 反饋報告卡 (預設隱藏) -->
+        <div id="feedback-area" class="hidden flex-col fade-in mt-2">
+          <div id="feedback-card" class="w-full rounded-xl p-5 border-l-4 shadow-2xl relative overflow-hidden bg-slate-900 border-cyan-500">
+            <div class="relative z-10">
+              <div class="flex items-center gap-3 mb-2">
+                <i id="feedback-icon" class="w-5 h-5 text-cyan-400"></i>
+                <h4 id="feedback-title" class="font-bold text-lg tracking-wide text-cyan-400">解析標題</h4>
+              </div>
+              <p id="feedback-message" class="text-xs sm:text-sm font-medium mb-3 text-slate-300">回饋內容描述</p>
+              
+              <div id="feedback-logic" class="bg-slate-950/95 p-3.5 rounded-lg text-xs font-medium border border-slate-800">
+                <p class="font-bold text-amber-500 mb-1 flex items-center gap-1">
+                  <i data-lucide="award" class="w-3.5 h-3.5"></i> 哲學思辨拆解：
+                </p>
+                <span id="feedback-logic-text" class="leading-relaxed text-slate-300">學術解析。</span>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 下一步按鈕 -->
+          <button id="next-btn" onclick="nextStage()" class="mt-4 w-full sm:w-auto px-8 py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-950/20 transition-all flex items-center justify-center gap-1.5 mx-auto">
+            <span id="next-btn-text">下一論證</span>
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 結算畫面 (預設隱藏) ================= -->
+  <div id="end-container" class="max-w-3xl w-full bg-slate-900/95 rounded-2xl shadow-2xl p-8 sm:p-12 border border-slate-800 hidden my-auto flex-col items-center fade-in text-center relative overflow-hidden glow-gold">
+    <!-- 背景裝飾 -->
+    <div class="absolute inset-0 opacity-5 flex items-center justify-center pointer-events-none">
+      <i data-lucide="sparkles" class="w-96 h-96 text-cyan-500"></i>
+    </div>
+
+    <div class="relative z-10 flex flex-col items-center">
+      <i data-lucide="compass" class="w-16 h-16 text-amber-500 mb-6 animate-spin-slow"></i>
+      <h1 class="text-3xl sm:text-4xl font-extrabold mb-4 text-amber-500 tracking-widest">物我無礙，大化一體</h1>
+      <p class="text-xs text-amber-400 font-bold mb-6 tracking-wide bg-amber-950/40 border border-amber-900/50 px-4 py-1.5 rounded-full">
+        濠梁之辯・哲理思想大師
+      </p>
+      
+      <div class="text-left w-full space-y-4 text-slate-300 text-sm leading-relaxed bg-slate-950/80 p-6 rounded-xl border border-slate-800 mb-8 shadow-inner">
+        <p>
+          恭喜你！成功透過嚴密的認知哲學與語言分析工具，解構了<strong>《莊子》濠梁之辯</strong>的思維密碼。
+        </p>
+        <p>
+          在歷史上，人們常把這場辯論歸為「莊子的狡辯」或「惠子的死板」。但你成功指出了其中深邃的哲學分歧：惠子代表的是<strong>實證主義（Positivism）</strong>與<strong>他心問題（Problem of Other Minds）</strong>的懷疑論；而莊子則演繹了<strong>審美同理心（Aesthetic Empathy）</strong>與語言邏輯的邊界突圍。
+        </p>
+        <p class="border-l-4 border-cyan-500 pl-4 bg-cyan-950/20 p-3 rounded text-xs leading-relaxed">
+          <strong>【理性結語】：</strong>
+          惠子的邏輯是冷酷而精準的：我們無法直接感知另一個意識。然而，莊子用「安知」的語義雙關（從「如何知道」轉移至「在哪裡知道」），巧妙地打破了實證主義的冰冷牆壁——當我們站在濠梁之上，對自然產生的直覺感動，其本質就是一種不證自明的認知。在獨立思辨中，學會兼容「精密的邏輯質疑」與「溫暖的審美同理」，是健全智性的最高層次。
+        </p>
+      </div>
+
+      <button onclick="restartGame()" class="flex items-center justify-center space-x-2 bg-gradient-to-r from-cyan-600 to-cyan-500 hover:from-cyan-500 hover:to-cyan-400 text-slate-950 px-8 py-3 rounded-lg font-bold transition-all shadow-lg shadow-cyan-950/40">
+        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        <span>重返濠梁，再辯一次</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= 遊戲核心控制邏輯 ================= -->
+  <script>
+    // 遊戲劇本與關卡設定
+    const STAGES = [
+      {
+        id: 1,
+        title: "第一辯：惠子的實證懷疑與認知邊界",
+        scenario: "莊子與惠子游於濠梁之上。莊子曰：『儵魚出游從容，是魚之樂也。』惠子隨即抓住其知覺邊界展開了邏輯詰問：『子非魚，安知魚之樂？』請指出惠子詰問的底層邏輯立論：",
+        debatePoint: "惠子質疑：主體（莊子）與客體（魚）屬於完全不同的物種。在沒有直接感官共享的情況下，主體如何跨越物我障礙，斷言客體的內部情感狀態？",
+        defaultMode: "huizi",
+        options: [
+          { 
+            text: "【認識論懷疑主義：他心問題的經典設問】", 
+            isCorrect: true, 
+            msg: "一針見血！惠子提出的是哲學上經典的『他心問題（Problem of Other Minds）』。他主張：一個主體無法直接體驗另一個主體（更何況是魚）的內部感受，因此任何關於對方感受的陳述，本質上都是無法被客觀驗證的臆測。" 
+          },
+          { 
+            text: "【稻草人謬誤：歪曲莊子的美學立論】", 
+            isCorrect: false, 
+            msg: "判定失準。惠子並非故意扭曲莊子的話來打擊他。他是非常嚴肅地、從邏輯實證的角度對莊子『宣稱自己知道魚很快樂』這個認知宣示提出質疑。" 
+          },
+          { 
+            text: "【訴諸無知：因無法證明而妄斷】", 
+            isCorrect: false, 
+            msg: "判定不通。訴諸無知是指因為無法證明某事為假，就斷言其為真。惠子此時是要求莊子提供『如何知道』的論據，而非自己妄下斷言。" 
+          }
+        ],
+        logicExplanation: "惠子代表了極其嚴密且冰冷的『實證主義』。他確立了一條不可逾越的認知鴻溝：我是我，你是你，魚是魚。感知是不可能在沒有實證連接的情況下跨越物種共享的。這迫使莊子必須正面回應『認知來源』的問題。",
+        telemetry: {
+          point: "物我知覺之辯",
+          hui: "子非魚，感知管道完全阻斷，不可能知魚",
+          zhuang: "物我大化流行，直覺中主客體可以交融同感"
+        }
+      },
+      {
+        id: 2,
+        title: "第二辯：莊子的反詰與「以子之矛攻子之盾」",
+        scenario: "莊子面對惠子的詰難，並未直接自證如何能感知魚，而是調轉矛頭，反詰道：『子非我，安知我不知魚之樂？』這在形式邏輯上起到了什麼作用？",
+        debatePoint: "莊子將惠子的邏輯前提（你不是另一個物體，所以你不知道牠）反套在惠子身上。這是否在邏輯上成功反擊？",
+        defaultMode: "huizi",
+        options: [
+          { 
+            text: "【訴諸彼身：揭示惠子前提的自體不一致性】", 
+            isCorrect: true, 
+            msg: "精準的破譯！莊子使用了『訴諸彼身（Tu Quoque）』的邏輯反擊。如果惠子的前提『因為非彼，故不知彼』成立，那麼惠子不是莊子，惠子理當『不知道莊子知不知道』。惠子宣稱『莊子不知道魚之樂』，本身就違背了惠子自己的邏輯前提。" 
+          },
+          { 
+            text: "【循環論證：用未證實的前提當結論】", 
+            isCorrect: false, 
+            msg: "判定錯誤。莊子並不是用『我知道魚樂』來證明『我知道魚樂』，而是透過重構惠子的邏輯限制，指明惠子的提問在自我參照上存在矛盾。" 
+          },
+          { 
+            text: "【滑坡謬誤：將論證引向無限連鎖災難】", 
+            isCorrect: false, 
+            msg: "不對。莊子只是往前反推了一步（惠子與莊子的關係），並未推論出一連串荒謬或可怕的因果鏈條。" 
+          }
+        ],
+        logicExplanation: "這屬於『自體參照不一致（Self-referential Inconsistency）』。莊子指明：若惠子堅守『非彼不知彼』的絕對懷疑論，則惠子連『莊子不知魚』這句話都無權說出口。這在邏輯防守上極其巧妙，將惠子拉入了同樣無法自證的懷疑論泥潭。",
+        telemetry: {
+          point: "子非我之辯",
+          hui: "我確實非你，但我可以通過邏輯演繹推導你的局限",
+          zhuang: "你既非我，便無權宣告我『無法知魚』"
+        }
+      },
+      {
+        id: 3,
+        title: "第三辯：惠子的二次防線與邏輯閉環",
+        scenario: "惠子是一位極其敏銳的名家邏輯大師，他沒有被莊子的反詰問倒，反而順水推舟完成了他的演繹閉環：『我非子，固不知子矣；子固非魚也，子之不知魚之樂，全矣！』請指出惠子這一步在邏輯學上的高明之處：",
+        debatePoint: "惠子大方承認『我不是你，所以我確實不知道你』，但緊接著用這個退讓，完美鎖死了他的推論：你也不是魚，所以你必然不知道魚。這完成了什麼樣的論證？",
+        defaultMode: "huizi",
+        options: [
+          { 
+            text: "【演繹閉環：一致性論證的完美防禦】", 
+            isCorrect: true, 
+            msg: "精彩絕倫的分析！惠子展现了極高的邏輯一致性（Consistency）。他大方承認自己的局限（承認不知莊子），從而消解了莊子對他的反詰，並用這個被莊子承認的規則，以三段論演繹徹底鎖死了莊子『不可能知魚』的結論。" 
+          },
+          { 
+            text: "【假兩難推理：強迫莊子進行極端二選一】", 
+            isCorrect: false, 
+            msg: "判定不符。假兩難是指忽略其他可能而進行非黑即白的限制。惠子並非在提供極端選擇，而是在建構一個無懈可擊的對稱邏輯鏈條。" 
+          },
+          { 
+            text: "【偷換概念：悄悄改變關鍵詞的含義】", 
+            isCorrect: false, 
+            msg: "不對。惠子在爭論中自始至終都牢牢守著『非 A 則不知 B』的定義，並沒有變更『知』與『不知』的概念。" 
+          }
+        ],
+        logicExplanation: "惠子在形式邏輯上幾乎取得了勝利。他藉由退讓（承認我不知你）來維持規則的一致性。惠子的推論結構是：『若 A 非 B ➔ A 不知 B。今我非你 ➔ 我不知你（莊子反詰成立）；同理，你非魚 ➔ 你不知魚（惠子原論點依然完美成立）』。莊子此時若只在形式邏輯內打轉，將避無可避。",
+        telemetry: {
+          point: "知不知全矣之辯",
+          hui: "承認認知局限，完成嚴密的三段論證，邏輯閉環",
+          zhuang: "陷入名家形式邏輯的絕對鎖死，必須尋求維度突破"
+        }
+      },
+      {
+        id: 4,
+        title: "第四辯：莊子的語言突圍與「安」字語義雙關",
+        scenario: "眼看在形式邏輯中將被鎖死，莊子展現了其超越性的語言與心靈突破，他高呼：『請循其本。子曰「汝安知魚樂」云者，既已知吾知之而問我。我知之濠上也。』請指出莊子最後這臨門一腳的邏輯本質：",
+        debatePoint: "莊子回到惠子的第一句提問『汝安知魚之樂』。他利用了『安』字在漢語語意中的多重指向，完成了怎樣的思維轉移？",
+        defaultMode: "zhuangzi",
+        options: [
+          { 
+            text: "【語義雙關與前提框架的偷換】", 
+            isCorrect: true, 
+            msg: "驚人的洞察！莊子利用了『安』字的語義多歧性（Polysemy）。『安』可以指『如何/憑什麼（How）』，也可以指『在哪裡（Where）』。惠子發問時用的是 How（詰問認知來源），但莊子故意將其重構為 Where（詢問認知地點）。既然你問我『在哪裡』知道的，說明你已經預設了『我知道』這件事。而我是在濠水橋上知道的。這在語言學上是一次漂亮的框架移轉！" 
+          },
+          { 
+            text: "【訴諸權威：假借濠水的自然神格】", 
+            isCorrect: false, 
+            msg: "判定不符。莊子並非認為濠水是神明或具有裁決權的權威。他是將抽象的邏輯思維，拉回到了具體的當下生活情境。" 
+          },
+          { 
+            text: "【德克薩斯神槍手謬誤：先射箭再畫靶】", 
+            isCorrect: false, 
+            msg: "不對。神槍手謬誤是過濾掉不利數據。莊子並未過濾數據，而是重構了語言的語意邏輯框架。" 
+          }
+        ],
+        logicExplanation: "這在語言哲學中屬於『語義多義性重構』。莊子不僅是在玩文字遊戲，更有著深邃的『直覺主義認識論』意涵：當惠子問『汝安知魚樂』時，惠子已經看見了莊子與魚之間產生的審美共鳴（莊子當下的欣喜）。莊子將問題從抽象的『如何跨越物我證明知覺』，拉回到了具體的『當我站在濠梁上，看著清澈的河水與悠然的游魚，我的心靈與自然相通，這份知覺當下即真』。這打破了名家形式邏輯的局限，走向了物我一體的美學體驗。",
+        telemetry: {
+          point: "知之濠上之辯",
+          hui: "被語意雙關繞過，但也指明了莊子超越了論證邏輯",
+          zhuang: "回歸當下體驗。我知之濠上，不證自明"
+        }
+      }
+    ];
+
+    let currentStageIndex = 0;
+    let isStageComplete = false;
+    let activeVisualMode = 'huizi'; // huizi (客觀懷疑) 或 zhuangzi (物我同感)
+
+    // DOM 元素選取
+    const gameContainer = document.getElementById('game-container');
+    const endContainer = document.getElementById('end-container');
+    const optionsContainer = document.getElementById('options-container');
+    const feedbackArea = document.getElementById('feedback-area');
+
+    // 動態更新觀測儀 (SVG)
+    function updateAstronomicalInstrument() {
+      const stage = STAGES[currentStageIndex];
+      const huiziView = document.getElementById('huizi-view');
+      const zhuangziView = document.getElementById('zhuangzi-view');
+
+      // 根據目前遊玩階段的預設模式
+      if (activeVisualMode === 'huizi') {
+        huiziView.classList.remove('opacity-0', 'pointer-events-none');
+        zhuangziView.classList.add('opacity-0', 'pointer-events-none');
+      } else {
+        zhuangziView.classList.remove('opacity-0', 'pointer-events-none');
+        huiziView.classList.add('opacity-0', 'pointer-events-none');
+      }
+
+      // 更新遙測數據
+      document.getElementById('telemetry-point').textContent = stage.telemetry.point;
+      document.getElementById('telemetry-hui').textContent = stage.telemetry.hui;
+      document.getElementById('telemetry-zhuang').textContent = stage.telemetry.zhuang;
+    }
+
+    // 切換觀點模式
+    window.setViewMode = function(mode) {
+      activeVisualMode = mode;
+      const huiBtn = document.getElementById('mode-hui-btn');
+      const zhuangBtn = document.getElementById('mode-zhuang-btn');
+
+      if (mode === 'huizi') {
+        huiBtn.className = "text-xs px-2.5 py-1 rounded-md font-bold transition-all bg-cyan-500/20 text-cyan-400 border border-cyan-500/30";
+        zhuangBtn.className = "text-xs px-2.5 py-1 rounded-md font-bold transition-all text-slate-400 hover:text-slate-200";
+      } else {
+        zhuangBtn.className = "text-xs px-2.5 py-1 rounded-md font-bold transition-all bg-amber-500/20 text-amber-400 border border-amber-500/30";
+        huiBtn.className = "text-xs px-2.5 py-1 rounded-md font-bold transition-all text-slate-400 hover:text-slate-200";
+      }
+      updateAstronomicalInstrument();
+    }
+
+    // 渲染關卡內容
+    function renderStage() {
+      const stage = STAGES[currentStageIndex];
+      isStageComplete = false;
+      feedbackArea.classList.add('hidden');
+      document.querySelector('.lg\\:col-span-5')?.classList.remove('mind-shatter');
+
+      // 更新進度與文本
+      document.getElementById('stage-counter').textContent = `辯證階段 ${currentStageIndex + 1} / ${STAGES.length}`;
+      document.getElementById('stage-scenario').textContent = stage.scenario;
+      document.getElementById('stage-debate-point').textContent = stage.debatePoint;
+
+      // 設定該關卡的預設視覺呈現模式
+      setViewMode(stage.defaultMode);
+
+      // 渲染選項按鈕
+      optionsContainer.innerHTML = '';
+      stage.options.forEach((option, index) => {
+        const btn = document.createElement('button');
+        btn.className = "text-left p-4 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-cyan-800 hover:bg-slate-900 transition-all text-slate-300 font-medium text-sm sm:text-base option-btn flex gap-3 items-start shadow-inner";
+        btn.innerHTML = `
+          <div class="mt-1 w-4 h-4 rounded-full border border-slate-700 flex items-center justify-center flex-shrink-0">
+            <span class="w-1.5 h-1.5 bg-transparent rounded-full option-dot"></span>
+          </div>
+          <span>${option.text}</span>
+        `;
+        btn.onclick = () => selectOption(index, option.isCorrect);
+        optionsContainer.appendChild(btn);
+      });
+
+      // 同步圖形
+      updateAstronomicalInstrument();
+      lucide.createIcons();
+    }
+
+    // 選擇論證選項
+    function selectOption(selectedIndex, isCorrect) {
+      if (isStageComplete) return;
+
+      const stage = STAGES[currentStageIndex];
+      const buttons = document.querySelectorAll('.option-btn');
+
+      // 凍結按鈕並顯示視覺反饋
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:border-cyan-800', 'hover:bg-slate-900');
+        const dot = btn.querySelector('.option-dot');
+
+        if (idx === selectedIndex) {
+          if (isCorrect) {
+            btn.classList.add('bg-cyan-950/30', 'border-cyan-500', 'text-cyan-300');
+            dot.classList.add('bg-cyan-400');
+          } else {
+            btn.classList.add('bg-red-950/20', 'border-red-900', 'text-red-400');
+            dot.classList.add('bg-red-500');
+          }
+        } else {
+          btn.classList.add('opacity-35');
+        }
+      });
+
+      // 顯示反饋卡片
+      feedbackArea.classList.remove('hidden');
+      const feedbackCard = document.getElementById('feedback-card');
+      const icon = document.getElementById('feedback-icon');
+      const title = document.getElementById('feedback-title');
+      const logicBox = document.getElementById('feedback-logic');
+
+      document.getElementById('feedback-message').textContent = stage.options[selectedIndex].msg;
+      document.getElementById('feedback-logic-text').textContent = stage.logicExplanation;
+
+      if (isCorrect) {
+        isStageComplete = true;
+        feedbackCard.className = "w-full rounded-xl p-5 border-l-4 shadow-2xl relative overflow-hidden bg-slate-900 border-cyan-500 text-slate-200 animate-fade-in";
+        icon.setAttribute('data-lucide', 'shield-check');
+        icon.className = "w-5 h-5 text-cyan-400";
+        title.textContent = "辯證突破！真理與靈性感悟交融";
+        title.className = "font-bold text-lg tracking-wide text-cyan-400";
+        logicBox.classList.remove('hidden');
+
+        // 自動引導至莊子物我同感視圖
+        setViewMode('zhuangzi');
+
+        const nextBtn = document.getElementById('next-btn');
+        const nextBtnText = nextBtn.querySelector('span') || nextBtn;
+        nextBtn.onclick = nextStage;
+        nextBtnText.textContent = currentStageIndex < STAGES.length - 1 ? '進入下一論證' : '聽取物我大化一體結語';
+      } else {
+        // 答錯：思緒紊亂
+        feedbackCard.className = "w-full rounded-xl p-5 border-l-4 shadow-2xl relative overflow-hidden bg-red-950/40 border-red-900 text-slate-300 animate-fade-in";
+        icon.setAttribute('data-lucide', 'info');
+        icon.className = "w-5 h-5 text-red-500";
+        title.textContent = "思維陷入隔閡！";
+        title.className = "font-bold text-lg tracking-wide text-red-500";
+        logicBox.classList.add('hidden'); // 答錯時隱藏哲學解析，引導重新思考
+
+        // 觸發左側模擬儀的震動，象徵認知不協調
+        const observerSection = document.querySelector('.lg\\:col-span-5');
+        if (observerSection) {
+          observerSection.classList.remove('mind-shatter');
+          void observerSection.offsetWidth; // 強制重繪
+          observerSection.classList.add('mind-shatter');
+        }
+
+        const nextBtn = document.getElementById('next-btn');
+        const nextBtnText = nextBtn.querySelector('span') || nextBtn;
+        nextBtnText.textContent = '重整思緒，重新論辯';
+        nextBtn.onclick = () => {
+          renderStage();
+        };
+      }
+
+      lucide.createIcons();
+    }
+
+    // 關卡前進
+    function nextStage() {
+      if (currentStageIndex < STAGES.length - 1) {
+        currentStageIndex++;
+        renderStage();
+      } else {
+        // 完成全部關卡
+        document.getElementById('game-container').classList.add('hidden');
+        document.getElementById('end-container').classList.remove('hidden');
+        document.getElementById('end-container').classList.add('flex');
+        lucide.createIcons();
+      }
+    }
+
+    // 重置遊戲
+    window.restartGame = function() {
+      currentStageIndex = 0;
+      document.getElementById('end-container').classList.add('hidden');
+      document.getElementById('end-container').classList.remove('flex');
+      document.getElementById('game-container').classList.remove('hidden');
+      renderStage();
+    }
+
+    // 初始頁面加載
+    document.addEventListener('DOMContentLoaded', () => {
+      renderStage();
+    });
+  </script>
+</body>
+</html>
